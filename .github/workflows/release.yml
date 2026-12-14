@@ -28,6 +28,11 @@ jobs:
           sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
 
       # Toolchain versions come from mise.toml.
+      - name: Install unzip (Windows)
+        if: runner.os == 'Windows'
+        run: choco install unzip -y
+        shell: pwsh
+
       - uses: jdx/mise-action@v2
 
       - uses: Swatinem/rust-cache@v2
