@@ -296,4 +296,18 @@ mod tests {
         assert!(w[1].flip_horizontal);
         assert_eq!(w[1].aspect_ratio, "4:3");
     }
+
+    const WEBCAMS_IFRAME: &str = r#"{"result":{"webcams":[
+      {"name":"forge","enabled":true,"aspect_ratio":"16:9","service":"iframe",
+       "stream_url":"/webcam/iframe","flip_horizontal":false,"flip_vertical":false,
+       "uid":"aabbccdd"}]}}"#;
+
+    #[test]
+    fn parses_iframe_webcam() {
+        let v: Value = serde_json::from_str(WEBCAMS_IFRAME).unwrap();
+        let w = parse_webcams("http://printer.local:7125", &v).unwrap();
+        assert_eq!(w.len(), 1);
+        assert_eq!(w[0].service, "iframe");
+        assert_eq!(w[0].stream_url, "http://printer.local/webcam/iframe");
+    }
 }

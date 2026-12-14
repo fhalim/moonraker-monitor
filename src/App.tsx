@@ -91,17 +91,22 @@ function Camera({ cam }: { cam: Webcam }) {
   const [w, h] = cam.aspectRatio.split(":").map(Number);
   const ratio = w > 0 && h > 0 ? `${w} / ${h}` : "4 / 3";
   const flip = `scale(${cam.flipHorizontal ? -1 : 1}, ${cam.flipVertical ? -1 : 1})`;
-  const supported = cam.service.startsWith("mjpegstreamer");
+
+  let content: React.ReactNode;
+  if (cam.service.startsWith("mjpegstreamer")) {
+    content = failed
+      ? <p className="error">Stream unavailable</p>
+      : <img className="cam" src={cam.streamUrl} alt={cam.name} style={{ aspectRatio: ratio, transform: flip }} onError={() => setFailed(true)} />;
+  } else if (cam.service === "iframe") {
+    content = <iframe className="cam-iframe" src={cam.streamUrl} title={cam.name} style={{ aspectRatio: ratio, transform: flip }} allow="autoplay; fullscreen" />;
+  } else {
+    content = <p className="error">Unsupported service: {cam.service}</p>;
+  }
+
   return (
     <div className="card">
       <span className="muted">{cam.name}</span>
-      {!supported ? (
-        <p className="error">Unsupported service: {cam.service}</p>
-      ) : failed ? (
-        <p className="error">Stream unavailable</p>
-      ) : (
-        <img className="cam" src={cam.streamUrl} alt={cam.name} style={{ aspectRatio: ratio, transform: flip }} onError={() => setFailed(true)} />
-      )}
+      {content}
     </div>
   );
 }
